@@ -58,7 +58,7 @@ The hosted checkout uses Ghana cedis. The server sends the food total in pesewas
 - This creates `data/king2-live.sqlite` with the current owner and staff accounts, their access and sign-in settings, menu, branch availability and hours. Customers must register again. Demo orders, payments, offers, reviews and account links stay in the preview. Changes made in the preview after preparation do not sync automatically.
 - Keep the scheduled job running `sh "$HOME/king-shop/worker.sh"` for receipts, notifications and reconciliation. Email receipts require a verified customer email and working mail delivery.
 
-### Enabling payments after Paystack allows live transactions
+### Enabling payments after Paystack allows activation of the business
 
 1. In the [Paystack dashboard](https://dashboard.paystack.com/), select **Live Mode**. Set the live webhook URL to `https://kingkelewele.store/index.php?p=hook`. The app sends `https://kingkelewele.store/index.php?p=orders` as the callback.
 2. Leave checkout paused. Back up the private settings. In `king-shop/hosting.php` set `PAYSTACK_SECRET` to the live server key beginning with `sk_live_` and `KK_MODE` to `live` in the same save. If using a separate webhook signing secret, set `PAYSTACK_WEBHOOK_SECRET` to the corresponding live `whsec_` value. Leave that field empty only for the legacy signature that uses the API secret. The shop needs no public key in the browser.
