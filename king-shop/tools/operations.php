@@ -27,6 +27,19 @@ if($task==='health'){
 if($task!=='work')exit(2);
 $lock=fopen(__DIR__.'/../data/worker-'.mode().'.lock','c');
 if(!$lock || !flock($lock,LOCK_EX|LOCK_NB))exit;
+// A private one-time request allows setup on shared hosts without shell access.
+$request=__DIR__.'/../data/prepare-live.request';
+if (mode()==='demo' && checkoutPaused() && is_file($request)) {
+    require_once __DIR__.'/prepare-live.php';
+    try {
+        $report=['prepared'=>true,'counts'=>prepareLiveShop()];
+    } catch (Throwable $e) {
+        $report=['prepared'=>false];
+        error_log('Live preparation stopped on line '.$e->getLine());
+    }
+    file_put_contents(__DIR__.'/../data/prepare-live.json',json_encode($report),LOCK_EX);
+    unlink($request);
+}
 $s->run("INSERT OR IGNORE INTO ready_alerts(order_id) SELECT o.id FROM orders o LEFT JOIN refunds r ON r.order_id=o.id WHERE o.status='Ready' AND r.order_id IS NULL");
 foreach($s->all("SELECT o.id,u.email,f.zone,d.order_id delivery_request FROM ready_alerts a JOIN orders o ON a.order_id=o.id JOIN users u ON u.id=o.user LEFT JOIN fulfilment f ON f.order_id=o.id LEFT JOIN delivery_requests d ON d.order_id=o.id WHERE a.sent=0 AND o.status='Ready' ORDER BY o.id LIMIT 100") as $row){
  $text=($row['zone']||$row['delivery_request'])?'Your meal is ready for delivery.':'Your meal is ready. Collect it at the shop or call 024 803 1185 or 059 273 0054 to request delivery.';

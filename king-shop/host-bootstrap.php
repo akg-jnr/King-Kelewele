@@ -10,10 +10,15 @@ if (!is_file($path)) {
 $settings=require $path;
 if (!in_array($settings['KK_MODE']??null,['demo','test','live'],true)
     || ($settings['KK_URL']??'')!=='https://kingkelewele.store'
-    || ($settings['KK_MODE']!=='demo' && !str_starts_with($settings['PAYSTACK_SECRET']??'','sk_'.$settings['KK_MODE'].'_'))) {
+    || ($settings['KK_MODE']!=='demo' && (
+        !extension_loaded('curl')
+        || !preg_match('/^sk_'.$settings['KK_MODE'].'_[a-zA-Z0-9_-]+$/D', $settings['PAYSTACK_SECRET']??'')
+        || (!empty($settings['PAYSTACK_WEBHOOK_SECRET']) && !str_starts_with($settings['PAYSTACK_WEBHOOK_SECRET'],'whsec_'))
+    ))) {
     http_response_code(503);
     exit(!isset($_SERVER['REQUEST_METHOD']) ? "Check the hosting mode, HTTPS address and matching payment key.\n" : 'Shop setup in progress.');
 }
+$settings['PAYSTACK_WEBHOOK_SECRET'] ??= '';
 foreach ($settings as $key=>$value) putenv($key.'='.$value);
 define('KK_HOSTED',true);
 define('KK_WEB_DIR',dirname(__DIR__).'/public_html');

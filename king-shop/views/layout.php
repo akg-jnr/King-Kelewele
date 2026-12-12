@@ -29,8 +29,10 @@ $links=['menu'=>'Menu','offers'=>'Offers','visit'=>'Find us','gallery'=>'Gallery
 <nav><?php foreach($links as $key=>$title):?><a <?=$page===$key?'aria-current="page"':''?> href="?p=<?=$key?>"><?=$title?></a><?php endforeach?></nav>
 <div class="tools"><?php if($role==='owner'):?><a href="?p=staff" <?=$page==='staff'?'aria-current="page"':''?>>Staff management</a><?php endif?><?php if($role==='customer'):?><a href="?p=account" <?=$page==='account'?'aria-current="page"':''?>>Settings</a><?php endif;if($user):?><a href="?p=<?=$shop?'orders':'desk'?>"><?=$shop?'Orders':($role==='owner'?'Owner dashboard':'Kitchen')?></a><?php form('logout')?><button class="plain">Sign out</button></form><?php else:?><a href="?p=account">Sign in</a><?php endif?>
 <?php if($shop):?><a class="btn" href="?p=bag">Bag (<?=$count?>)</a><?php endif?></div></div></header>
-<?php if (defined('KK_HOSTED') && mode() !== 'live' && in_array($page, ['bag', 'orders'], true)): ?>
-<div class="notice">Test checkout · No money will be charged and no food will be delivered.</div>
+<?php if (checkoutPaused() && $shop && in_array($page, ['menu','bag','orders'], true)): ?>
+<div class="notice" role="status">Online ordering is paused. Call <a href="tel:+233248031185">024 803 1185</a> for pickup or delivery.</div>
+<?php elseif (mode() !== 'live' && in_array($page, ['bag', 'orders'], true)): ?>
+<div class="notice"><?=mode()==='demo'?'Demo':'Test'?> checkout · No money will be charged and no food will be delivered.</div>
 <?php endif ?>
 <?php if($notice):?><div class="notice" role="status" <?=$page==='account'?'data-account-notice':''?>><?=e($notice)?> <a href="?p=bag"><?=$page==='menu'?'View bag →':''?></a></div><?php endif?>
 <main>
@@ -90,4 +92,4 @@ elseif($page==='account'):
  echo $shop ? "" : e($user["email"]);
  }
 else:require __DIR__.'/orders.php';endif?>
-</div></main><footer><div class="wrap"><strong>King Kelewele · King for a reason.</strong><p><?= $branches ? e(weeklyHoursLabel($s,$branches[0]['id'])) : 'Daily, 6:00 pm to 1:00 am (Ghana time)' ?></p><p>Call <a href="tel:+233248031185">024 803 1185</a> or <a href="tel:+233592730054">059 273 0054</a> for pickup or delivery.</p><?php if(mode()!=='live'):?><small><?=mode()==='demo'?'Demo':'Test'?> checkout · No money moves.</small><?php endif?></div></footer></body></html>
+</div></main><footer><div class="wrap"><strong>King Kelewele · King for a reason.</strong><p><?= $branches ? e(weeklyHoursLabel($s,$branches[0]['id'])) : 'Daily, 6:00 pm to 1:00 am (Ghana time)' ?></p><p>Call <a href="tel:+233248031185">024 803 1185</a> or <a href="tel:+233592730054">059 273 0054</a> for pickup or delivery.</p><?php if(checkoutPaused()):?><small>Online ordering is paused.</small><?php elseif(mode()!=='live'):?><small><?=mode()==='demo'?'Demo':'Test'?> checkout · No money moves.</small><?php endif?></div></footer></body></html>

@@ -38,7 +38,8 @@ $post=$_SERVER['REQUEST_METHOD']==='POST';
 if($post&&($_GET['p']??'')==='hook')webhook($s);
 ini_set('session.use_strict_mode','1');
 session_set_cookie_params(['httponly'=>true,'secure'=>!localDemo()||!empty($_SERVER['HTTPS']),'samesite'=>'Lax']);
-session_name('KingShop2');session_start();
+// Keep demo sessions, carts and sign-in state out of the live shop.
+session_name(mode()==='demo'?'KingShop2':'KingShop2'.mode());session_start();
 if(time()-($_SESSION['seen']??time())>1800){$_SESSION=[];session_regenerate_id(true);}
 if(!isset($_GET['updates']))$_SESSION['seen']=time();
 $user=$s->account('id',$_SESSION['uid']??0);
@@ -58,6 +59,21 @@ if($page==='desk' && !$post && isset($_GET['download'])){
  downloadSales($s);
 }
 if($page==='orders'&&!$user)go('account','Sign in to view your orders.');
+if (!$post && $page==='orders' && mode()!=='demo' && isset($_GET['reference'])) {
+    $ref=$_GET['reference'];
+    if (is_string($ref) && preg_match('/^KK-[a-f0-9]{24}$/D',$ref)) {
+        $order=$s->one('SELECT * FROM orders WHERE ref=? AND user=?',$ref,$uid);
+        if ($order && $order['status']==='Pending') {
+            try {
+                $s->settle($order,gateway('verify/'.rawurlencode($ref)));
+                go('orders','Payment confirmed.');
+            } catch (DomainException $e) {
+                go('orders','Payment is not confirmed yet. Check your order status before paying again.');
+            }
+        }
+    }
+    go('orders');
+}
 if(!$post && $page==='orders' && isset($_GET['updates'])){
  header('Content-Type: application/json');
  echo json_encode($s->all("SELECT id,status FROM orders WHERE user=? AND status='Ready'",$uid));exit;

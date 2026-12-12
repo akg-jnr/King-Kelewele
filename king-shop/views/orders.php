@@ -5,7 +5,8 @@
 <?php else:foreach($quote['items'] as $i):?><article class="row"><div><h3><?=e($i['name'])?></h3><?=money($i['qty']*$i['price'])?> <?=$i['active']?'':'Unavailable — remove to continue'?></div>
 <?php form('update',$i['id']);input('Quantity · 0 removes','quantity',$i['qty'],'number','min="0" max="20"')?><button>Update</button></form></article><?php endforeach?>
 <h3><?=money($quote['total'])?> total</h3><p><?=$quote['pct']?>% discount applied to <?=money($quote['sum'])?>.</p>
-<?php if(!$user):?><a class="btn" href="?p=account">Sign in to checkout</a>
+<?php if(checkoutPaused()):?><p>You can still browse the menu and edit your bag.</p>
+<?php elseif(!$user):?><a class="btn" href="?p=account">Sign in to checkout</a>
 <?php elseif(!$branches):?>Pickup is currently unavailable.
 <?php elseif(!in_array(0,array_column($quote['items'],'active'))):?>
 <p>Pay for your food online. Choose pickup or ask for a delivery call.</p>
@@ -22,6 +23,7 @@
 <?php if(!$refund && $request && !$request['dispatched_at'] && in_array($o['status'],['Paid','Preparing','Ready'],true)):form('switch_pickup',$o['id']);?><button>Switch to pickup</button></form><?php endif?>
 <?php if($refund):?><p>Refund status: <?=e($refund['state'])?></p><?php elseif($page==='desk'):require __DIR__.'/kitchen-step.php'; ?>
 <?php elseif($cancelled):form('order_again',$o['id']);?><button>Order again</button></form>
+<?php elseif($o['status']==='Pending' && checkoutPaused()):?><p>Online checkout is paused.</p>
 <?php elseif($o['status']==='Pending' && mode()!=='demo'):form('retry_checkout',$o['id']);?><button>Check or resume payment</button></form>
 <?php elseif($o['status']==='Pending'):form(mode()==='demo'?'simulate':'verify',$o['id'])?><button><?=mode()==='demo'?'Simulate successful payment':'Check payment status'?></button></form>
 <?php elseif($o['status']==='Collected'&&!$o['reviewed']):form('review',$o['id']);input('Stars (1–5)','rating',5,'number','min="1" max="5"');input('Your public review','body','','text','maxlength="400"')?><button>Submit review</button></form><?php endif;if($role==='owner' && $o['status']==='Paid' && !$refund):form('refund',$o['id']);?><label><input type="checkbox" required> I approve a full refund for this order.</label><button>Issue full refund</button></form><?php endif?></article><?php endforeach?>

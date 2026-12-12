@@ -2,6 +2,9 @@
 // AI use: 10% AI-assisted, 90% independently coded. Built in AI-agent just did the debugging and restructured the files indentations and arrangement to make it look neat
 
 $action=field('action');
+if (checkoutPaused() && in_array($action, ['buy','simulate','retry_checkout'], true)) {
+    throw new DomainException('Online ordering is paused. No payment was taken.');
+}
 require __DIR__.'/CodeActions.php';
 require __DIR__.'/StaffActions.php';
 require __DIR__.'/SettingsActions.php';

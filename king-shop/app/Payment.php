@@ -22,18 +22,46 @@ function checkout($ref,$email,$total){
  $url=rtrim(getenv('KK_URL')?:'','/');
  if(!str_starts_with($url,'https://')||!filter_var($url,FILTER_VALIDATE_URL))throw new DomainException('Set the public HTTPS address.');
  $data=gateway('initialize',['reference'=>$ref,'email'=>$email,'amount'=>$total,'currency'=>'GHS','channels'=>['card','mobile_money'],'callback_url'=>$url.'/index.php?p=orders']);
+ if(($data['reference']??null)!==$ref)throw new DomainException('Paystack returned a different payment reference.');
  $dest=$data['authorization_url']??'';
  if(!preg_match('~^https://checkout\.paystack\.com/[a-zA-Z0-9_-]+$~D',$dest))throw new DomainException('Checkout link rejected.');
  $s->run('INSERT OR REPLACE INTO checkout_links VALUES(?,?)',$ref,$dest);
  header('Location: '.$dest,true,303);exit;
 }
+// Paystack signs the timestamp and original request body when a signing secret is enabled.
+function paystackSignatureValid(string $raw, array $headers): bool {
+    if (mode()==='demo') return false;
+    $signing=getenv('PAYSTACK_WEBHOOK_SECRET') ?: '';
+    if ($signing==='') {
+        return hash_equals(hash_hmac('sha512',$raw,secret()),$headers['HTTP_X_PAYSTACK_SIGNATURE']??'');
+    }
+    $timestamp=null;
+    $signatures=[];
+    foreach (explode(',', $headers['HTTP_PAYSTACK_SIGNATURE']??'') as $part) {
+        $part=trim($part);
+        if (preg_match('/^t=([0-9]+)$/D',$part,$m)) {
+            if ($timestamp!==null) return false;
+            $timestamp=$m[1];
+        } elseif (preg_match('/^v1=whk_[^:]+:([0-9a-f]{128})$/D',$part,$m)) {
+            $signatures[]=$m[1];
+        }
+    }
+    if ($timestamp===null || abs(time()-(int)$timestamp)>300) return false;
+    $expected=hash_hmac('sha512',$timestamp.'.'.$raw,$signing);
+    foreach ($signatures as $signature) {
+        if (hash_equals($expected,$signature)) return true;
+    }
+    return false;
+}
 function webhook($s){
  $raw=file_get_contents('php://input');
- if(mode()==='demo'||!hash_equals(hash_hmac('sha512',$raw,secret()),$_SERVER['HTTP_X_PAYSTACK_SIGNATURE']??''))stop(403);
+ if(!is_string($raw)||!paystackSignatureValid($raw,$_SERVER))stop(401);
  $event=json_decode($raw,true);
  if(($event['event']??'')==='charge.success'){
   $ref=$event['data']['reference']??'';
-  if($o=$s->one('SELECT * FROM orders WHERE ref=?',$ref))$s->settle($o,gateway('verify/'.rawurlencode($ref)));
+  if(is_string($ref) && ($o=$s->one("SELECT * FROM orders WHERE ref=? AND status='Pending'",$ref))){
+   $s->settle($o,gateway('verify/'.rawurlencode($ref)));
+  }
  }
  if(in_array($event['event']??'',['refund.processed','refund.failed','refund.processing','refund.pending','refund.needs-attention'],true)){
   $data=$event['data']??[];$ref=$data['transaction_reference']??null;
