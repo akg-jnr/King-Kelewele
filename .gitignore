@@ -1,0 +1,21 @@
+# Private host settings and runtime data
+/king-shop/hosting.php
+/king-shop/hosting.*.php
+!/king-shop/hosting.example.php
+/king-shop/data/
+.env
+.env.*
+*.pem
+*.key
+*.sqlite*
+*.db
+*.db-*
+*.log
+error_log
+/public_html/media/customers/
+
+# Local files and backups
+.DS_Store
+*.zip
+*.bak
+*.tar.gz

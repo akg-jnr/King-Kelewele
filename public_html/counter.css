@@ -1,0 +1,22 @@
+/* 100% AI-assisted code. */
+footer .wrap a { color: inherit; text-decoration: underline; }
+footer .wrap p { margin: .4rem 0; }
+dialog { max-width: min(28rem, 85vw); border: 1px solid #78232b; border-radius: .75rem; padding: 1.5rem; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.sales-scroll { overflow-x: auto; }
+.sales-scroll table { border-collapse: collapse; width: 100%; }
+.sales-scroll th, .sales-scroll td { text-align: left; padding: .5rem; border-bottom: 1px solid #bdb3a1; }
+
+#password-match { color: #176039; font-weight: bold; }
+label:has([name="confirm_password"][aria-invalid="true"]) + #password-match { color: #a31b20; }
+
+.settings { align-items: start; }
+.settings > *, .settings input, .settings select { min-width: 0; max-width: 100%; }
+.settings select { display: block; width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #956a56; border-radius: 10px; background: white; font-size: 1rem; }
+.settings form h3 { margin-top: 1.5rem; }
+.settings #password-match:not(:empty) { display: block; margin-bottom: .75rem; }
+
+.staff-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+
+.code-panel { max-width: 36rem; margin: 2rem auto; }
+.code-panel input[name=otp] { font-size: 1.4rem; letter-spacing: .35em; }

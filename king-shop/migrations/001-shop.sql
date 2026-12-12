@@ -1,0 +1,15 @@
+--AI use: 0%, this was 100% independently queried.
+CREATE TABLE IF NOT EXISTS zones(id INTEGER PRIMARY KEY, branch_id INTEGER NOT NULL REFERENCES branches(id),name TEXT NOT NULL,fee INTEGER NOT NULL CHECK(fee IN (500,1000)), UNIQUE(branch_id,name));
+CREATE TABLE IF NOT EXISTS fulfilment(order_id INTEGER PRIMARY KEY REFERENCES orders(id),zone TEXT,fee INTEGER NOT NULL DEFAULT 0,address TEXT NOT NULL DEFAULT '',dispatched INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS ready_alerts(order_id INTEGER PRIMARY KEY REFERENCES orders(id), sent INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS weekly_hours(branch_id INTEGER REFERENCES branches(id),weekday INTEGER CHECK(weekday BETWEEN 1 AND 7),hours TEXT NOT NULL,PRIMARY KEY(branch_id,weekday));
+CREATE TABLE IF NOT EXISTS account_tokens(user_id INTEGER REFERENCES users(id),purpose TEXT NOT NULL,digest TEXT UNIQUE NOT NULL,expires INTEGER NOT NULL,issued INTEGER NOT NULL,PRIMARY KEY(user_id,purpose));
+CREATE TABLE IF NOT EXISTS verified_users(user_id INTEGER PRIMARY KEY REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS refunds(order_id INTEGER PRIMARY KEY REFERENCES orders(id),state TEXT NOT NULL,provider_id TEXT);
+CREATE TABLE IF NOT EXISTS branch_menu(branch_id INTEGER REFERENCES branches(id),item_id INTEGER REFERENCES menu(id),available INTEGER CHECK(available IN(0,1)),PRIMARY KEY(branch_id,item_id));
+CREATE TABLE IF NOT EXISTS branch_offers(deal_id INTEGER PRIMARY KEY REFERENCES deals(id),branch_id INTEGER REFERENCES branches(id));
+CREATE TABLE IF NOT EXISTS privacy_policy(id INTEGER PRIMARY KEY CHECK(id=1),notice TEXT NOT NULL,days INTEGER NOT NULL CHECK(days>=1));
+CREATE TABLE IF NOT EXISTS cancelled_payments(order_id INTEGER PRIMARY KEY REFERENCES orders(id),reason TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS checkout_links(ref TEXT PRIMARY KEY,url TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS completions(order_id INTEGER PRIMARY KEY REFERENCES orders(id),finished TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TRIGGER IF NOT EXISTS track_completion AFTER UPDATE OF status ON orders WHEN NEW.status='Collected' AND OLD.status<>'Collected' BEGIN INSERT OR IGNORE INTO completions(order_id) VALUES(NEW.id); END;
