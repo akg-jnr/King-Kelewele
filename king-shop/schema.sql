@@ -1,4 +1,4 @@
--- 100% independently coded. 
+-- 100% independently queried. 
 PRAGMA foreign_keys=ON;
 CREATE TABLE users(id INTEGER PRIMARY KEY,email TEXT UNIQUE NOT NULL,hash TEXT NOT NULL,role TEXT CHECK(role IN ('customer','staff','owner')));
 CREATE TABLE menu(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,description TEXT,price INTEGER CHECK(price BETWEEN 1 AND 1000000),active INTEGER CHECK(active IN(0,1)));

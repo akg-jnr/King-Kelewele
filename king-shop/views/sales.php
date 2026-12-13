@@ -3,7 +3,7 @@
 <input type="hidden" name="p" value="desk">
 <label>Sales date in Ghana<input required type="date" name="day" value="<?=e($selectedDay->format('Y-m-d'))?>"></label>
 <button>View day</button>
-<?php //// 100% independent code, no AI help used here.
+<?php // 100% independent code, no AI help used here.
 foreach(['week'=>'Weekly','month'=>'Monthly','year'=>'Yearly'] as $period=>$label):?>
 <button name="download" value="<?=$period?>"><?=$label?> CSV</button><?php endforeach?>
 </form>

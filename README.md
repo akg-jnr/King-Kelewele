@@ -37,7 +37,7 @@ For a local order, register with a different email and a Ghanaian mobile number.
 - **Kitchen staff** — Select **Kitchen → Refresh status**. Once payment is confirmed, mark the order **Preparing**, then **Ready**. For pickup, mark it **Collected**.
 - **Owner** — Sign out of the staff account and sign in as the owner. Check the sale on the dashboard. To test locally outside opening hours, change the hours under **Fulfilment settings**.
 
-For delivery, staff normally call to confirm a landmark and agree on a GH₵5 or GH₵10 fee. They record it after delivery. During a test, don’t call anyone or collect money.
+For delivery, staff normally call to confirm a pickup point and agree on a GH₵5 or GH₵10 fee. They record it after delivery. During a test, don’t call anyone or collect money.
 
 ## Database files
 
@@ -46,7 +46,7 @@ For delivery, staff normally call to confirm a landmark and agree on a GH₵5 or
 Local orders stay on your computer. Each copy of the shop saves its database in `king-shop/data/`.
 
 | Setup | Database |
-| --- | --- |
+
 | Hosted test orders and existing accounts | `king2-demo.sqlite` on the server |
 | Local Paystack tests | `king2-test.sqlite` |
 | Local simulated payments | `king2-demo.sqlite` on your computer |

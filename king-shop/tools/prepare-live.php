@@ -1,5 +1,13 @@
 <?php
-// CLI only. Build a fresh shop without copying transactions or customer records.
+/** AI did abouut 12% of this file because of the debugging.
+ * Prepare a separate shop database for live or test mode from the demo shop.
+ * This script is intended to be run from the command line only.
+ * It will fail if checkout is not paused in the existing demo shop.
+ * The new database will contain only owner and staff accounts, menu and branches.
+ * It will not contain any customer accounts, orders or reviews.
+ * The new database will be created in data/king2-live.sqlite or data/king2-test.sqlite.
+ * If the target database already exists, it will not be overwritten.
+ */
 if (PHP_SAPI !== 'cli') exit(1);
 require_once __DIR__.'/../app/config.php';
 
@@ -7,7 +15,7 @@ function prepareLiveShop(): array {
     return prepareShop('live');
 }
 
-// AI-assisted. Both environments start from the paused preview and never from each other.
+
 function prepareShop(string $destination): array {
     if (!in_array($destination, ['test','live'], true)) throw new InvalidArgumentException('Unknown shop mode.');
     $root = dirname(__DIR__);
@@ -22,8 +30,6 @@ function prepareShop(string $destination): array {
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('Preparation already running.');
     if (file_exists($target)) throw new RuntimeException('Existing destination database left untouched.');
 
-    // Initialise the destination before attaching the source so installation SQL
-    // can never act on the demo shop.
     $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
     $db->exec(file_get_contents($root.'/schema.sql'));
