@@ -34,7 +34,7 @@ input('Mobile number','phone',$profile['phone']??'','tel','autocomplete="tel" ma
 <article>
 <h3>Payment and delivery</h3>
 <p><?=localDemo()?'Demo mode does not send email. Account links appear in the PHP server terminal.':'Verify your email to receive itemized receipts for food payments.'?></p>
-<p><?=checkoutPaused()?'Online ordering is paused.':(mode()==='demo'?'Demo checkout simulates payment for your food. No money moves.':'Pay for food by card or Mobile Money through Paystack.')?> We don’t store card details here.</p>
+<p><?=checkoutPaused()?'Online ordering is paused.':(mode()==='demo'?'Demo checkout simulates payment for your food. No money moves.':(mode()==='test'?'Paystack test checkout sends a test receipt to your verified email. No money moves.':'Pay for food by card or Mobile Money through Paystack.'))?> We don’t store card details here.</p>
 <p>For delivery, we’ll call to confirm where you are and agree on a fee of GH₵5 or GH₵10 based on distance. Pay the fee separately when you receive your food.</p>
 <a class="under" href="?p=orders">View orders and delivery requests</a>
 </article>

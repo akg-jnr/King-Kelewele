@@ -57,6 +57,14 @@ switch($action){
   if(!$qty){unset($_SESSION['cart'][$id]);go('bag','Item removed.');}
   if($qty>20||!$s->one('SELECT id FROM menu WHERE active=1 AND id=?',(int)$id))throw new DomainException('Item unavailable or over the limit of 20.');
   $_SESSION['cart'][$id]=$qty;go($action==='add'?'menu':'bag',$action==='add'?'Added to your bag.':'Bag updated.');
+ case 'sample_receipt':
+  allow('customer');
+  if ($page!=='bag' || !checkoutPreviewAvailable()) stop(403);
+  require_once __DIR__.'/Receipts.php';
+  $method=field('method');
+  if (!in_array($method,['pickup','delivery'],true)) stop(422);
+  $reference=sendSampleReceipt($s,$uid,$method,field('digest',64));
+  go('bag&preview='.$method,'Sample receipt submitted for delivery. Look for '.$reference.' in your inbox or spam folder. No order was placed.');
  case 'buy':
   allow('customer');
   $phone=shopPhone(field('phone',24));

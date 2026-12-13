@@ -1,4 +1,4 @@
-/* 985 of this is independently coded, AI just worked on the  7th and 8th lines. */
+/* 98% of this is independently coded, AI just worked on the  7th and 8th lines. */
 const updates = document.querySelector('#order-updates');
 const alreadyReady = new Set([...document.querySelectorAll('[data-stage="Ready"]')].map(card => card.dataset.order));
 async function checkReadyOrders() {

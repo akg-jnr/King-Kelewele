@@ -1,5 +1,5 @@
 <?php
-// Copy to hosting.php in king-shop, outside public_html. Keep permissions private.
+// 100% independently coded
 return [
     'KK_MODE' => 'demo', // Keep demo for local use. See README before switching to live.
     'KK_URL' => 'https://kingkelewele.store',

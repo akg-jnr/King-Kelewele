@@ -6,7 +6,7 @@ require_once __DIR__.'/Counter.php';
 class Store {
  public PDO $db;
  function __construct(){
-  $this->db=new PDO('sqlite:'.__DIR__.'/../data/king2-'.mode().'.sqlite',null,null,[PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+  $this->db=new PDO('sqlite:'.__DIR__.'/../data/king2-'.KK_DATABASE_MODE.'.sqlite',null,null,[PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
   $this->db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
  }
  function run($sql,...$values){
@@ -64,6 +64,15 @@ class Store {
    try { $paidAt = (new DateTimeImmutable($transaction['paid_at']))->setTimezone(new DateTimeZone('Africa/Accra'))->format('Y-m-d H:i:s'); }
    catch (Exception $ignored) { /* Fall back to the verified confirmation time. */ }
   }
-  $this->run("UPDATE orders SET status='Paid',paid=COALESCE(?,CURRENT_TIMESTAMP) WHERE ref=? AND status='Pending'",$paidAt,$order['ref']);
+  $updated=$this->run("UPDATE orders SET status='Paid',paid=COALESCE(?,CURRENT_TIMESTAMP) WHERE ref=? AND status='Pending'",$paidAt,$order['ref']);
+  if ($updated->rowCount() && mode()==='test' && getenv('KK_MAIL_ENABLED')==='1') {
+   // A mail outage must never turn a verified payment into a failed checkout.
+   try {
+    require_once __DIR__.'/Receipts.php';
+    processReceipts($this,'sendShopMail',(int)$order['id']);
+   } catch (Throwable $e) {
+    error_log('Test receipt left for the worker for order '.(int)$order['id']);
+   }
+  }
  }
 }

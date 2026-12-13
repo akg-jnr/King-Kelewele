@@ -1,10 +1,10 @@
 <?php
 //AI use: AI did about 10% of this work by suggesting code with better time complexity and then debugging errors in syntax and semantics.
 if ($action === 'request_delivery') {
-    allow('customer', 'owner', 'staff');
+    allow('customer');
     $id = num('id');
-    changeOrder($s, $id, function ($order, $delivery, $legacy) use ($s, $id, $uid, $role) {
-        if ($role === 'customer' && (int)$order['user'] !== (int)$uid) {
+    changeOrder($s, $id, function ($order, $delivery, $legacy) use ($s, $id, $uid) {
+        if ((int)$order['user'] !== (int)$uid) {
             throw new DomainException('This order is unavailable.');
         }
         if ($delivery || $legacy || !in_array($order['status'], ['Paid','Preparing','Ready'], true)) {
@@ -12,19 +12,19 @@ if ($action === 'request_delivery') {
         }
         $s->run('INSERT INTO delivery_requests(order_id) VALUES(?)', $id);
     });
-    go($role === 'customer' ? 'orders' : 'desk', 'Delivery requested. Staff will call to agree the location and fee.');
+    go('orders', 'Delivery requested. Staff will call to agree the location and fee.');
 }
 if ($action === 'switch_pickup') {
-    allow('customer', 'owner', 'staff');
+    allow('customer');
     $id = num('id');
-    changeOrder($s, $id, function ($order, $delivery) use ($s, $id, $uid, $role) {
-        if (($role === 'customer' && (int)$order['user'] !== (int)$uid) || !$delivery ||
+    changeOrder($s, $id, function ($order, $delivery) use ($s, $id, $uid) {
+        if (((int)$order['user'] !== (int)$uid) || !$delivery ||
             $delivery['dispatched_at'] || !in_array($order['status'], ['Paid','Preparing','Ready'], true)) {
             throw new DomainException('Pickup can only be selected before this delivery leaves the kitchen.');
         }
         $s->run('DELETE FROM delivery_requests WHERE order_id=?', $id);
     });
-    go($role === 'customer' ? 'orders' : 'desk', 'Pickup confirmed. No delivery fee is due.');
+    go('orders', 'Pickup confirmed. No delivery fee is due.');
 }
 if ($action === 'quote_delivery') {
     allow('staff', 'owner');
@@ -45,8 +45,8 @@ if ($action === 'quote_delivery') {
 if ($action === 'ready_call') {
     allow('staff', 'owner');
     $id = num('id');
-    changeOrder($s, $id, function ($order) use ($s, $id, $uid) {
-        if ($order['status'] !== 'Ready') throw new DomainException('Refresh the queue before recording this call.');
+    changeOrder($s, $id, function ($order, $delivery, $legacy) use ($s, $id, $uid) {
+        if ($order['status'] !== 'Ready' || !empty($delivery['dispatched_at']) || !empty($legacy['dispatched'])) throw new DomainException('Refresh the queue before recording this call.');
         $s->run('INSERT OR IGNORE INTO ready_calls(order_id,staff_id) VALUES(?,?)',$id,$uid);
     });
     go('desk','Ready call recorded.');

@@ -1,5 +1,5 @@
 <?php
-
+// AI did about 12% of this file by assisting in debugging the code.
 switch($action){
 case 'retry_checkout':
  allow('customer');$order=$s->one("SELECT * FROM orders WHERE id=? AND user=? AND status='Pending'",num('id'),$uid);

@@ -37,7 +37,7 @@ $s=new Store;
 $post=$_SERVER['REQUEST_METHOD']==='POST';
 if($post&&($_GET['p']??'')==='hook')webhook($s);
 ini_set('session.use_strict_mode','1');
-session_set_cookie_params(['httponly'=>true,'secure'=>!localDemo()||!empty($_SERVER['HTTPS']),'samesite'=>'Lax']);
+session_set_cookie_params(['httponly'=>true,'secure'=>(!localDemo() && !KK_LOCAL_TEST)||!empty($_SERVER['HTTPS']),'samesite'=>'Lax']);
 // Keep demo sessions, carts and sign-in state out of the live shop.
 session_name(mode()==='demo'?'KingShop2':'KingShop2'.mode());session_start();
 if(time()-($_SESSION['seen']??time())>1800){$_SESSION=[];session_regenerate_id(true);}
@@ -50,7 +50,7 @@ if(isset($_SESSION['uid']) && (!$user || (int)$user['generation']!==($_SESSION['
 $token=$_SESSION['token']??=bin2hex(random_bytes(32));
 $role=$user['role']??'guest';$uid=$user['id']??0;
 $page=$_GET['p']??'home';
-if(!in_array($page,['home','bag','account','orders','desk','staff','menu','visit','gallery','reviews','offers'],true))stop(404);
+if(!in_array($page,['home','bag','account','orders','desk','staff','menu','visit','gallery','reviews','help','offers'],true))stop(404);
 if($page==='staff')allow('owner');
 if($page==='desk')allow('owner','staff');
 if($page==='desk' && !$post && isset($_GET['download'])){
@@ -59,6 +59,7 @@ if($page==='desk' && !$post && isset($_GET['download'])){
  downloadSales($s);
 }
 if($page==='orders'&&!$user)go('account','Sign in to view your orders.');
+if($page==='orders')allow('customer');
 if (!$post && $page==='orders' && mode()!=='demo' && isset($_GET['reference'])) {
     $ref=$_GET['reference'];
     if (is_string($ref) && preg_match('/^KK-[a-f0-9]{24}$/D',$ref)) {

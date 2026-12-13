@@ -1,4 +1,4 @@
-<?php
+<?php // 100% independently coded
 if (in_array($action,['cancel_code','send_code','check_code'],true)) {
     if ($action==='cancel_code') {
         unset($_SESSION['otp']);

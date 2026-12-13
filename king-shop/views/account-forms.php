@@ -16,5 +16,6 @@ input('Email','email','','email','autocomplete="email"'); ?>
 <p id="password-guide">Use at least 12 characters. Try a few words together. The limit is 72 plain letters, numbers or signs. Some symbols take more space.</p>
 <?php input('Confirm password','confirm_password','','password','autocomplete="new-password" aria-describedby="password-match"'); ?>
 <span id="password-match" role="status"></span>
+<p class="policy-links">Before registering, read our <a href="?p=help#terms" target="_blank" rel="noopener">terms and conditions</a> and <a href="?p=help#privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
 <button>Create account</button></form></article>
 </div>

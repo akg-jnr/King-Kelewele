@@ -4,17 +4,23 @@ if (PHP_SAPI !== 'cli') exit(1);
 require_once __DIR__.'/../app/config.php';
 
 function prepareLiveShop(): array {
+    return prepareShop('live');
+}
+
+// AI-assisted. Both environments start from the paused preview and never from each other.
+function prepareShop(string $destination): array {
+    if (!in_array($destination, ['test','live'], true)) throw new InvalidArgumentException('Unknown shop mode.');
     $root = dirname(__DIR__);
     $dir = $root.'/data';
     $source = $dir.'/king2-demo.sqlite';
-    $target = $dir.'/king2-live.sqlite';
+    $target = $dir.'/king2-'.$destination.'.sqlite';
     if (mode() !== 'demo' || !checkoutPaused() || !is_file($source)) {
-        throw new RuntimeException('Pause checkout in the existing demo shop before preparing live data.');
+        throw new RuntimeException('Pause checkout in the existing demo shop before preparing a separate shop.');
     }
     umask(0077);
-    $lock = fopen($dir.'/prepare-live.lock', 'c');
+    $lock = fopen($dir.'/prepare-'.$destination.'.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('Preparation already running.');
-    if (file_exists($target)) throw new RuntimeException('Existing live database left untouched.');
+    if (file_exists($target)) throw new RuntimeException('Existing destination database left untouched.');
 
     // Initialise the destination before attaching the source so installation SQL
     // can never act on the demo shop.
@@ -51,17 +57,17 @@ function prepareLiveShop(): array {
         || $db->query("SELECT 1 FROM users WHERE role='customer'")->fetchColumn()
         || $db->query('PRAGMA foreign_key_check')->fetch()
         || $db->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
-        throw new RuntimeException('Live data checks failed. Review accounts, menu and branches.');
+        throw new RuntimeException('Shop data checks failed. Review accounts, menu and branches.');
     }
     $tmp = $dir.'/prepare-'.bin2hex(random_bytes(12)).'.sqlite';
     try {
         $db->exec('VACUUM INTO '.$db->quote($tmp));
         $copy = new PDO('sqlite:'.$tmp);
         if ($copy->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
-            throw new RuntimeException('Live database verification failed.');
+            throw new RuntimeException('Shop database verification failed.');
         }
         $copy = null;
-        if (file_exists($target) || !rename($tmp, $target)) throw new RuntimeException('Cannot install live database.');
+        if (file_exists($target) || !rename($tmp, $target)) throw new RuntimeException('Cannot install the new database.');
     } finally {
         if (is_file($tmp)) unlink($tmp);
     }
@@ -69,5 +75,5 @@ function prepareLiveShop(): array {
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
-    echo json_encode(prepareLiveShop(), JSON_THROW_ON_ERROR).PHP_EOL;
+    echo json_encode(prepareShop($argv[1] ?? 'live'), JSON_THROW_ON_ERROR).PHP_EOL;
 }

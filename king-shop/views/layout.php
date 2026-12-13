@@ -19,7 +19,9 @@ $shop=in_array($role,['guest','customer']);
 $links=['menu'=>'Menu','offers'=>'Offers','visit'=>'Find us','gallery'=>'Gallery','reviews'=>'Reviews'];
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>King Kelewele · <?=e(ucfirst($page))?></title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="counter.css"><script defer src="account-notices.js"></script><script defer src="shop.js"></script>
+<title>King Kelewele · <?=e(ucfirst($page))?></title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="counter.css"><link rel="stylesheet" href="shop-info.css">
+<?php if (in_array($page,['home','menu'],true)): ?><script defer src="menu-filters.js"></script><?php endif ?>
+<script defer src="account-notices.js"></script><script defer src="shop.js"></script>
 <?php if ($page === 'home'): ?>
     <script defer src="king-header.js"></script>
 <?php endif; ?>
@@ -29,7 +31,13 @@ $links=['menu'=>'Menu','offers'=>'Offers','visit'=>'Find us','gallery'=>'Gallery
 <nav><?php foreach($links as $key=>$title):?><a <?=$page===$key?'aria-current="page"':''?> href="?p=<?=$key?>"><?=$title?></a><?php endforeach?></nav>
 <div class="tools"><?php if($role==='owner'):?><a href="?p=staff" <?=$page==='staff'?'aria-current="page"':''?>>Staff management</a><?php endif?><?php if($role==='customer'):?><a href="?p=account" <?=$page==='account'?'aria-current="page"':''?>>Settings</a><?php endif;if($user):?><a href="?p=<?=$shop?'orders':'desk'?>"><?=$shop?'Orders':($role==='owner'?'Owner dashboard':'Kitchen')?></a><?php form('logout')?><button class="plain">Sign out</button></form><?php else:?><a href="?p=account">Sign in</a><?php endif?>
 <?php if($shop):?><a class="btn" href="?p=bag">Bag (<?=$count?>)</a><?php endif?></div></div></header>
-<?php if (checkoutPaused() && $shop && in_array($page, ['menu','bag','orders'], true)): ?>
+<?php if (mode()==='test' && !checkoutPaused()): ?>
+<div class="notice" role="status"><?php if ($shop): ?>
+Paystack test mode · No real charges, food or deliveries. Use only <a class="under" href="https://paystack.com/docs/payments/test-payments/" target="_blank" rel="noopener">Paystack test details</a>.
+<?php else: ?>Test orders only · Do not prepare food, call customers, dispatch orders or collect money.<?php endif ?></div>
+<?php elseif (checkoutPreviewAvailable() && $shop && in_array($page, ['menu','bag','orders'], true)): ?>
+<div class="notice" role="status">Paystack activation is pending. <a class="under" href="?p=bag#preview">Preview checkout in your bag</a> or call <a href="tel:+233248031185">024 803 1185</a> to order.</div>
+<?php elseif (checkoutPaused() && $shop && in_array($page, ['menu','bag','orders'], true)): ?>
 <div class="notice" role="status">Online ordering is paused. Call <a href="tel:+233248031185">024 803 1185</a> for pickup or delivery.</div>
 <?php elseif (mode() !== 'live' && in_array($page, ['bag', 'orders'], true)): ?>
 <div class="notice"><?=mode()==='demo'?'Demo':'Test'?> checkout · No money will be charged and no food will be delivered.</div>
@@ -48,13 +56,24 @@ $links=['menu'=>'Menu','offers'=>'Offers','visit'=>'Find us','gallery'=>'Gallery
 <?php if(in_array($page,['home','menu'])):?>
 <small>01 / PICK YOUR FAVOURITES</small><h2>On the menu</h2>
 <?php if(!$menu)echo 'Menu coming soon.';?>
-<p>Groundnuts (peanuts) come free with food. You can ask us to leave them out. Our kitchen handles peanuts.</p>
-<div class="grid"><?php foreach($cards as $id=>$variants):
+<p>Groundnuts (peanuts) come free with food. You can ask us to leave them out, but our kitchen handles peanuts. <a class="help-link" href="?p=help#allergens">Allergen information</a></p>
+<?php
+$categories=[1=>'Kelewele',2=>'Proteins',3=>'Proteins',4=>'Proteins',7=>'Combos',8=>'Drinks'];
+$filters=array_unique(array_intersect_key($categories,$cards));
+if ($filters): ?>
+<div class="menu-filters" role="group" aria-label="Filter menu" hidden>
+<?php foreach (array_merge(['All'],$filters) as $category): ?>
+<button type="button" data-filter="<?=e($category)?>" aria-pressed="<?=$category==='All'?'true':'false'?>" aria-controls="meal-list"><?=e($category)?></button>
+<?php endforeach ?>
+<span role="status" class="filter-count"></span>
+</div>
+<?php endif ?>
+<div class="grid" id="meal-list"><?php foreach($cards as $id=>$variants):
 $m=$variants[0];
 if($id===4)$m['name']='Sausage';
 if($id===2){$m['name']='Pork';$m['description']='Full pack or side';}
 if($id===8){$m['name']='Fruit drink';$m['description']='Pineapple, mango, watermelon or orange';}
-$photo=photosFor($id)[0]??match($id){7=>mediaFiles('combos')[0]??null,5=>photosFor(2)[0]??null,3=>null,9,10=>photosFor(8)[0]??null,default=>null};?><article>
+$photo=photosFor($id)[0]??match($id){7=>mediaFiles('combos')[0]??null,5=>photosFor(2)[0]??null,3=>null,9,10=>photosFor(8)[0]??null,default=>null};?><article data-category="<?=e($categories[$id]??'Other')?>">
 <?php if($photo):?><img class="product" loading="lazy" src="<?=e($photo)?>" alt="<?=e($m['name'])?>"><?php endif?><h3><?=e($m['name'])?></h3><p><?=e($m['description'])?></p><?php if(count($variants)>1 && $shop):form('add');?>
 <label><?=$id===4?'Price option':($id===2?'Portion':'Size')?><select name="id">
 <?php foreach($variants as $v):?><option value="<?=$v['id']?>"><?=e($id===4?'':$v['name'].' · ')?><?=money($v['price'])?></option><?php endforeach?></select></label>
@@ -79,7 +98,8 @@ $directions = (int)$b['id'] === 1
 <article><small>Branch hours</small><h3><?=e($b['name'])?></h3><p><?=e($b['address'])?></p><?=e(weeklyHoursLabel($s,$b['id']))?> · <?=shopOpen(shopSchedule($s,$b),new DateTimeImmutable())?'Open now':'Closed now'?><br><a class="under" href="<?=e($directions)?>">Get directions →</a></article><?php endforeach;if(!$branches)echo 'Locations coming soon.';?></div>
 <?php elseif($page==='offers'):?><h2>Offers</h2><?php $deals=$s->all("SELECT d.* FROM deals d LEFT JOIN branch_offers b ON b.deal_id=d.id WHERE b.branch_id IS NULL OR b.branch_id=? ORDER BY start DESC",$_SESSION['branch']); ?><p>The highest active discount applies automatically at checkout. Dates follow Ghana time.</p>
 <?php foreach($deals as $d):?><article><small><?=$d['finish']<date('Y-m-d')?'ENDED':($d['start']>date('Y-m-d')?'UPCOMING':'ACTIVE')?></small><h3><?=e($d['title'])?> · <?=$d['percent']?>% off</h3><?=e($d['start'].' – '.$d['finish'])?></article><?php endforeach;if(!$deals)echo 'No offers yet.';?>
-<?php elseif($page==='gallery'):require __DIR__.'/gallery.php';
+<?php elseif($page==='help'):require __DIR__.'/help.php';
+elseif($page==='gallery'):require __DIR__.'/gallery.php';
 elseif($page==='reviews'):?><h2>Customer reviews</h2><p>Customers can leave one review per collected order under Orders.</p><?php foreach($reviews as $r):?><article><strong><?=$r['rating']?> / 5 · Verified order</strong><p><?=e($r['body'])?></p></article><?php endforeach;if(!$reviews)echo 'No published reviews yet.';?>
 <?php elseif($page==='staff'):require __DIR__.'/staff.php';
 elseif($page==='account'):
@@ -92,4 +112,11 @@ elseif($page==='account'):
  echo $shop ? "" : e($user["email"]);
  }
 else:require __DIR__.'/orders.php';endif?>
-</div></main><footer><div class="wrap"><strong>King Kelewele · King for a reason.</strong><p><?= $branches ? e(weeklyHoursLabel($s,$branches[0]['id'])) : 'Daily, 6:00 pm to 1:00 am (Ghana time)' ?></p><p>Call <a href="tel:+233248031185">024 803 1185</a> or <a href="tel:+233592730054">059 273 0054</a> for pickup or delivery.</p><?php if(checkoutPaused()):?><small>Online ordering is paused.</small><?php elseif(mode()!=='live'):?><small><?=mode()==='demo'?'Demo':'Test'?> checkout · No money moves.</small><?php endif?></div></footer></body></html>
+</div></main><footer><div class="wrap shop-footer"><div><strong>King Kelewele · King for a reason.</strong><p><?= $branches ? e(weeklyHoursLabel($s,$branches[0]['id'])) : 'Daily, 6:00 pm to 1:00 am (Ghana time)' ?></p><p>Call <a href="tel:+233248031185">024 803 1185</a> or <a href="tel:+233592730054">059 273 0054</a> for pickup or delivery.</p><?php if(checkoutPaused()):?><small>Online ordering is paused.</small><?php elseif(mode()!=='live'):?><small><?=mode()==='demo'?'Demo':'Test'?> checkout · No money moves.</small><?php endif?></div>
+<div><strong>Customer service</strong>
+<a href="?p=help#faq">FAQs</a><a href="?p=help#delivery">Pickup and delivery</a>
+<a href="?p=help#allergens">Allergen information</a><a href="?p=visit">Find us</a></div>
+<div><strong>Shop policies</strong>
+<a href="?p=help#privacy">Privacy policy</a><a href="?p=help#terms">Terms and conditions</a>
+<a href="?p=help#refunds">Cancellations and refunds</a></div>
+</div></footer></body></html>

@@ -20,3 +20,26 @@ label:has([name="confirm_password"][aria-invalid="true"]) + #password-match { co
 
 .code-panel { max-width: 36rem; margin: 2rem auto; }
 .code-panel input[name=otp] { font-size: 1.4rem; letter-spacing: .35em; }
+
+.queue-heading, .ticket-head, .ticket-actions, .ticket-items li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem 1rem;
+}
+.queue-heading { margin-bottom: 1.25rem; }
+.queue-heading h2 { font-size: clamp(2rem, 4vw, 3.4rem); margin: 0; }
+.queue-heading span { font-size: .7em; }
+.ticket-head h3 { margin: 0; }
+.ticket-head strong { color: #571218; background: #ffdf94; padding: .3rem .85rem; border-radius: 2rem; }
+.ticket p { margin: .45rem 0; }
+.ticket-phone { text-decoration: underline; text-underline-offset: .2rem; font-weight: bold; }
+.ticket-items { list-style: none; padding: 0; border-block: 1px solid #e3c69b; margin: .9rem 0; }
+.ticket-items li { padding: .65rem 0; }
+.ticket-items li + li { border-top: 1px solid #f2e2c9; }
+.ticket-items span { color: #6c4941; font-size: .93rem; }
+.ticket-actions { justify-content: flex-start; margin-top: 1rem; }
+.ticket-actions:empty { display: none; }
+.ticket .call-record { color: #8e141e; background: transparent; border: 1px solid currentColor; }
+.ticket select { max-width: 530px; }

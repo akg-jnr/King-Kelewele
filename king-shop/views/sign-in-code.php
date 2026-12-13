@@ -1,10 +1,10 @@
-<?php
+<?php //AI integrated the OTP delivery method selection and code confirmation process, but the rest of the code is independently written.
 $challenge=$_SESSION['otp'];
 $sent=$challenge['sent']??null;
 $titles=['login'=>'Finish signing in','enable'=>'Set up 2FA','disable'=>'Turn off 2FA'];
 ?>
 <article class="code-panel">
-<?php //AI integrated the OTP delivery method selection and code confirmation process, but the rest of the code is independently written.
+<?php
  if ($challenge['purpose']==='login'): ?><small>Two-factor authentication · Step 2 of 2</small><?php endif; ?>
 <h2><?=e($titles[$challenge['purpose']])?></h2>
 <?php if ($sent):

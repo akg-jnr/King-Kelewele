@@ -1,4 +1,4 @@
-<h3>Daily paid sales</h3>
+<h3>Daily paid sales<?=mode()==='test'?' (test only)':''?></h3>
 <form method="get">
 <input type="hidden" name="p" value="desk">
 <label>Sales date in Ghana<input required type="date" name="day" value="<?=e($selectedDay->format('Y-m-d'))?>"></label>

@@ -16,7 +16,13 @@ $deals=$s->all('SELECT * FROM deals ORDER BY start DESC');
 $reviews=$s->all('SELECT rating,body FROM reviews WHERE visible=1 ORDER BY id DESC LIMIT 50');
 if($page==='orders')$orders=$s->all('SELECT o.*,r.id reviewed FROM orders o LEFT JOIN reviews r ON o.id=r.order_id WHERE o.user=? ORDER BY o.id DESC',$uid);
 if($page==='desk'){
- $orders=$s->all("SELECT o.*,p.full_name FROM orders o LEFT JOIN customer_profiles p ON p.user_id=o.user LEFT JOIN delivery_requests d ON d.order_id=o.id WHERE o.status IN ('Paid','Preparing','Ready') OR (d.received_at IS NOT NULL AND d.collected_at IS NULL) ORDER BY o.id");
+ $orders=$s->all("SELECT o.*,p.full_name,c.called_at FROM orders o
+    LEFT JOIN customer_profiles p ON p.user_id=o.user
+    LEFT JOIN delivery_requests d ON d.order_id=o.id
+    LEFT JOIN ready_calls c ON c.order_id=o.id
+    WHERE (o.status IN ('Paid','Preparing','Ready') OR (d.received_at IS NOT NULL AND d.collected_at IS NULL))
+      AND NOT EXISTS (SELECT 1 FROM refunds r WHERE r.order_id=o.id)
+    ORDER BY o.paid,o.id");
  if($role==='owner'){
   $edit=['menu'=>$s->all('SELECT * FROM menu'),'branch'=>$s->all('SELECT * FROM branches'),'deal'=>$deals];
   $moderation=$s->all('SELECT * FROM reviews ORDER BY id DESC');

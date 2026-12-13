@@ -33,7 +33,7 @@ function sendAccountLink($s,$user,$purpose,$staff=false){
 }
 function accountBase(){
  $base=rtrim(getenv('KK_URL')?:'','/');
- if(!localDemo() && (!str_starts_with($base,'https://') || !filter_var($base,FILTER_VALIDATE_URL)))throw new DomainException('Account email is unavailable.');
+ if(!localDemo() && !KK_LOCAL_TEST && (!str_starts_with($base,'https://') || !filter_var($base,FILTER_VALIDATE_URL)))throw new DomainException('Account email is unavailable.');
  return $base;
 }
 function deliverAccountLink($base,$email,$purpose,$raw,$staff=false){

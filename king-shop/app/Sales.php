@@ -27,10 +27,11 @@ function downloadSales($s): void {
     $rows = salesRows($s,$start,$end);
     $collections = $s->all('SELECT order_id,fee,collected_at FROM delivery_requests WHERE collected_at>=? AND collected_at<? ORDER BY collected_at,order_id',$start->format('Y-m-d'),$end->format('Y-m-d'));
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="king-kelewele-'.$period.'-'.$start->format('Y-m-d').'.csv"');
+    header('Content-Disposition: attachment; filename="king-kelewele-'.(mode()==='test'?'test-':'').$period.'-'.$start->format('Y-m-d').'.csv"');
     $out = fopen('php://output','wb');
     $write = static function(array $values) use ($out) { fputcsv($out,$values,',','"',''); };
     $ghs = static fn($cents)=>number_format($cents/100,2,'.','');
+    if (mode()==='test') $write(['PAYSTACK TEST ORDERS ONLY - no money collected']);
     $write(['Period begins (Ghana time)',$start->format('Y-m-d'),'Through',$end->modify('-1 day')->format('Y-m-d')]);
     $write(['Paid orders',count($rows)]);
     $write(['Gross paid online (GHS)',$ghs(array_sum(array_column($rows,'total')))]);

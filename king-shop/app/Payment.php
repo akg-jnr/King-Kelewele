@@ -20,7 +20,7 @@ function paystackRequest($path,$payload=null){
 function checkout($ref,$email,$total){
  global $s;
  $url=rtrim(getenv('KK_URL')?:'','/');
- if(!str_starts_with($url,'https://')||!filter_var($url,FILTER_VALIDATE_URL))throw new DomainException('Set the public HTTPS address.');
+ if(!KK_LOCAL_TEST && (!str_starts_with($url,'https://')||!filter_var($url,FILTER_VALIDATE_URL)))throw new DomainException('Set the public HTTPS address.');
  $data=gateway('initialize',['reference'=>$ref,'email'=>$email,'amount'=>$total,'currency'=>'GHS','channels'=>['card','mobile_money'],'callback_url'=>$url.'/index.php?p=orders']);
  if(($data['reference']??null)!==$ref)throw new DomainException('Paystack returned a different payment reference.');
  $dest=$data['authorization_url']??'';

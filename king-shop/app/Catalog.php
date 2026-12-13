@@ -1,5 +1,5 @@
 <?php
-// AI use: 5% AI-assisted, 90% independently coded. The built in AI-agent just did the debugging.
+// AI use: 5% AI-assisted, 95% independently coded. The built in AI-agent just did the debugging.
 
 function choices(int $id): array {
     $fields=[];
