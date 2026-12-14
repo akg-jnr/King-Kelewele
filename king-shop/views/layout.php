@@ -19,7 +19,10 @@ $shop=in_array($role,['guest','customer']);
 $links=['menu'=>'Menu','offers'=>'Offers','visit'=>'Find us','gallery'=>'Gallery','reviews'=>'Reviews'];
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>King Kelewele · <?=e(ucfirst($page))?></title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="counter.css"><link rel="stylesheet" href="shop-info.css">
+<title>King Kelewele · <?=e(ucfirst($page))?></title>
+<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="counter.css"><link rel="stylesheet" href="shop-info.css">
 <?php if (in_array($page,['home','menu'],true)): ?><script defer src="menu-filters.js"></script><?php endif ?>
 <script defer src="account-notices.js"></script><script defer src="shop.js"></script>
 <?php if ($page === 'home'): ?>

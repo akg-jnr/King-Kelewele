@@ -13,7 +13,10 @@ header('Cache-Control: no-store');
 function stop($code){
  http_response_code($code);
  $message=[403=>'You do not have access to this action.',404=>'Page not found.',409=>'This order changed. Refresh and try again.',422=>'Please check the details you entered.'][$code]??'The request could not be completed.';
- echo '<!doctype html><html lang="en"><meta charset="utf-8"><title>King Kelewele</title><main><h1>King Kelewele</h1><p>'.$message.'</p><a href="index.php">Return to the shop</a></main></html>';exit;
+ echo '<!doctype html><html lang="en"><meta charset="utf-8"><title>King Kelewele</title>
+<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<main><h1>King Kelewele</h1><p>'.$message.'</p><a href="index.php">Return to the shop</a></main></html>';exit;
 }
 function go($page,$message=''){
  if($message)$_SESSION['notice']=$message;
